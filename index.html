@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>🎅 하루 지난 크리스마스 초대장</title>
+<meta property="og:title" content="🎅 하루 지난 크리스마스 초대장" />
+<meta property="og:description" content="봉투 열고 → 제비 뽑고 → 네컷 찍기!" />
+<meta property="og:image" content="invite.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+<style>
+  :root{--red:#c0392b;--gold:#e8c26a;--green:#0f3d2e;--cream:#fff8ec;--lime:#d9f3a0;--pink:#f6a9c6;--ink:#222}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;color:var(--cream);text-align:center;overflow-x:hidden;
+    font-family:"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    background:radial-gradient(ellipse at top,#1b5a43 0%,#0f3d2e 55%,#08241b 100%)}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 16px 60px}
+  .hand{font-family:"Gaegu",sans-serif;font-weight:700}
+  nav{display:none;justify-content:center;gap:6px;margin:4px 0 18px;position:sticky;top:8px;z-index:5}
+  nav.on{display:flex}
+  nav button{border:2px solid var(--gold);background:rgba(15,61,46,.85);color:var(--gold);padding:8px 12px;border-radius:999px;
+    font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+  nav button.on{background:var(--gold);color:var(--green)}
+  section{display:none}
+  section.on{display:block;animation:fi .5s ease both}
+  @keyframes fi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  h2{font-family:"Jua",sans-serif;font-weight:400;color:var(--gold);font-size:30px;margin:6px 0 4px}
+  .hint{opacity:.85;margin:0 0 16px;font-size:15px;line-height:1.5}
+  .btn{display:inline-block;border:none;background:var(--red);color:#fff;padding:13px 22px;border-radius:14px;font-size:17px;
+    font-weight:800;cursor:pointer;box-shadow:0 3px 0 #7d1f16;text-decoration:none;font-family:inherit;margin:4px}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7d1f16}
+  .btn.gold{background:var(--gold);color:var(--green);box-shadow:0 3px 0 #9c7d33}
+  .btn.ghost{background:transparent;border:2px solid var(--gold);color:var(--gold);box-shadow:none}
+  .btn:disabled{opacity:.4}
+  .card{background:rgba(255,255,255,.07);border:1px solid rgba(232,194,106,.35);border-radius:20px;padding:18px}
+  /* 봉투 */
+  #intro{min-height:85vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .to{font-size:20px}
+  .envelope{width:min(300px,80vw);aspect-ratio:3/2;position:relative;cursor:pointer;margin:34px auto 18px}
+  .envelope .body{position:absolute;inset:0;background:var(--red);border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .envelope .flap{position:absolute;inset:0 0 auto 0;height:55%;background:#a93226;clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;transition:transform .6s;z-index:3}
+  .envelope .seal{position:absolute;left:50%;top:44%;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;
+    background:var(--gold);z-index:4;display:flex;align-items:center;justify-content:center;font-size:26px;transition:opacity .3s}
+  .envelope.open .flap{transform:rotateX(180deg);z-index:0}
+  .envelope.open .seal{opacity:0}
+  .tap{animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .invite-img{width:100%;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);display:block}
+  /* 제비뽑기 */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 16px}
+  .chip{padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.25);border:2px solid rgba(232,194,106,.5);
+    font-weight:800;font-size:17px;cursor:pointer;color:var(--cream);font-family:inherit}
+  .chip.on{background:var(--red);border-color:#e74c3c}
+  .slips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+  .slip{aspect-ratio:3/4;perspective:700px;cursor:pointer}
+  .slip .in{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+  .slip.open .in{transform:rotateY(180deg)}
+  .slip .f,.slip .b{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;align-items:center;justify-content:center;border:3px solid var(--gold)}
+  .slip .f{background:repeating-linear-gradient(45deg,var(--red) 0 10px,#a93226 10px 20px);font-size:26px}
+  .slip .b{background:var(--cream);color:var(--red);transform:rotateY(180deg);font-family:"Jua",sans-serif;font-size:26px}
+  .slip.dim{opacity:.3;transition:opacity .5s}
+  .shake .slip:not(.open) .in{animation:wig .5s ease-in-out infinite alternate}
+  @keyframes wig{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  .result{background:var(--lime);color:var(--ink);border:4px solid var(--ink);border-radius:22px;padding:22px 16px;margin:16px 0;
+    transform:rotate(-1.5deg);box-shadow:6px 6px 0 rgba(0,0,0,.35)}
+  .result .big{font-family:"Jua",sans-serif;font-size:64px;color:#e53935;line-height:1.1;-webkit-text-stroke:2px var(--ink)}
+  .result .msg{font-family:"Gaegu",sans-serif;font-weight:700;font-size:22px;line-height:1.4}
+  /* 네컷 */
+  .cam{position:relative;border-radius:14px;overflow:hidden;background:#000;border:3px solid var(--gold)}
+  .cam video{width:100%;height:100%;object-fit:cover;display:block}
+  .cam video.mirror{transform:scaleX(-1)}
+  .cam .count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;
+    color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6);font-family:"Jua",sans-serif}
+  .cam .flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .3s;pointer-events:none}
+  .cam .off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;font-size:15px;opacity:.85}
+  .cam .badge{position:absolute;left:10px;top:10px;background:var(--red);padding:4px 12px;border-radius:999px;font-weight:800;font-size:14px}
+  .cam .pose{position:absolute;left:0;right:0;bottom:10px;font-family:"Gaegu",sans-serif;font-weight:700;font-size:22px;
+    text-shadow:0 2px 8px rgba(0,0,0,.8)}
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+  .thumbs div{border-radius:8px;background:rgba(0,0,0,.3) center/cover;border:1px dashed rgba(232,194,106,.6);
+    display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer}
+  #strip{width:62%;max-width:280px;display:block;margin:14px auto;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .small{font-size:13px;opacity:.75}
+  #saveView{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:20;display:none;flex-direction:column;align-items:center;
+    justify-content:center;padding:20px}
+  #saveView img{max-height:78vh;max-width:90vw;border-radius:6px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <nav id="nav">
+    <button data-go="invite">💌 초대장</button>
+    <button data-go="lottery">🎟 제비뽑기</button>
+    <button data-go="booth">📸 네컷</button>
+  </nav>
+
+  <!-- 0. 봉투 -->
+  <div id="intro">
+    <div class="to">🎄 산타님께 편지가 도착했어요</div>
+    <div class="envelope" id="env"><div class="body"></div><div class="flap"></div><div class="seal">🎅</div></div>
+    <div class="tap">봉투를 눌러서 열어보세요</div>
+  </div>
+
+  <!-- 1. 초대장 -->
+  <section id="invite">
+    <img class="invite-img" src="invite.jpg" alt="하루 지난 크리스마스 선물교환 파티 초대장" />
+    <div style="margin-top:16px">
+      <a class="btn ghost" href="invite.jpg" download="크리스마스_초대장.jpg">💾 저장</a>
+      <button class="btn" data-go="lottery">다음: 제비뽑기 🎟</button>
+    </div>
+  </section>
+
+  <!-- 2. 제비뽑기 -->
+  <section id="lottery">
+    <h2>🎟 선물 순서 제비뽑기</h2>
+    <p class="hint">뽑은 번호 = 26일에 선물 고르는 순서!<br>한 사람당 한 번만 뽑을 수 있어요 ✋</p>
+    <div class="card" id="lotPick">
+      <div class="hand" style="font-size:22px">너는 누구야?</div>
+      <div class="chips" id="names"></div>
+      <div id="slipArea" style="display:none">
+        <div class="hand" style="font-size:20px" id="slipHint">아무 제비나 골라!</div>
+        <div class="slips shake" id="slips"></div>
+      </div>
+    </div>
+    <div id="lotResult" style="display:none">
+      <div class="result">
+        <div class="msg" id="resWho"></div>
+        <div class="big" id="resNum"></div>
+        <div class="msg" id="resMsg"></div>
+      </div>
+      <p class="small">캡처해서 단톡방에 인증하기 📸</p>
+      <button class="btn" data-go="booth">다음: 크리스마스 네컷 📸</button>
+    </div>
+  </section>
+
+  <!-- 3. 네컷 -->
+  <section id="booth">
+    <h2>📸 크리스마스 네컷</h2>
+    <p class="hint">카메라로 4장 연속 촬영! (3초 카운트다운)<br>앨범 사진으로 만들어도 돼요.</p>
+    <div class="cam" id="cam">
+      <video id="video" class="mirror" playsinline muted autoplay></video>
+      <div class="off" id="camOff">아래 “카메라 켜기”를 눌러주세요 🎥</div>
+      <div class="badge" id="badge" style="display:none"></div>
+      <div class="count" id="count"></div>
+      <div class="pose" id="pose"></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <div style="margin-top:10px">
+      <button class="btn ghost" id="camOn">🎥 카메라 켜기</button>
+      <button class="btn ghost" id="flip" style="display:none">🔁 전환</button>
+      <button class="btn" id="shoot" disabled>📸 4컷 촬영</button>
+    </div>
+    <div>
+      <label class="btn ghost" style="font-size:15px">🖼 앨범에서 고르기<input type="file" id="upload" accept="image/*" multiple hidden /></label>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="small">칸을 누르면 그 칸만 다른 사진으로 바꿀 수 있어요</p>
+    <input type="file" id="slotUpload" accept="image/*" hidden />
+    <canvas id="strip" width="600" height="1800"></canvas>
+    <button class="btn gold" id="save">💾 네컷 저장 / 공유</button>
+    <button class="btn ghost" id="reset">🔄 다시 찍기</button>
+  </section>
+</div>
+
+<div id="saveView">
+  <img id="saveImg" alt="크리스마스 네컷" />
+  <p class="hand" style="font-size:20px;margin:14px 0 6px">사진을 꾹 눌러서 “사진 앱에 저장” 해주세요!</p>
+  <button class="btn ghost" id="closeSave">닫기</button>
+</div>
+
+<script src="xmas-art.js" charset="utf-8"></script>
+<script>
+/* ===== 파티 설정 ===== */
+const NAMES = ["미영", "성은", "수경", "은지", "윤서"];
+const LOT_SEED = 1191684925;   // 이 숫자가 제비 결과를 정해요 (바꾸면 결과가 다시 섞임)
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ===== 눈 ===== */
+(() => {
+  const c = $("#snow"), x = c.getContext("2d"); let W, H, f;
+  const init = () => { W = c.width = innerWidth; H = c.height = innerHeight;
+    f = Array.from({ length: Math.min(110, W / 6) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.5 + .8, s: Math.random() * .8 + .3, d: Math.random() * 2 })); };
+  addEventListener("resize", init); init();
+  (function loop() { x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.85)";
+    for (const p of f) { p.y += p.s; p.x += Math.sin((p.y + p.d * 100) / 50) * .4; if (p.y > H) { p.y = -5; p.x = Math.random() * W; }
+      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }
+    requestAnimationFrame(loop); })();
+})();
+
+/* ===== 화면 이동 ===== */
+function go(id) {
+  $("#intro").style.display = "none"; $("#nav").classList.add("on");
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === id));
+  scrollTo({ top: 0, behavior: "smooth" });
+  if (id === "booth") drawStrip();
+  if (id !== "booth") stopCam();
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+$("#env").onclick = () => { $("#env").classList.add("open"); setTimeout(() => go("invite"), 700); };
+if (localStorage.getItem("xmas.opened")) { /* 다시 들어온 사람은 봉투부터 다시 보여줌 (재미용) */ }
+
+/* ===== 🎟 제비뽑기 (번호는 미리 섞여 있어서 폰마다 뽑아도 안 겹쳐요) ===== */
+const ORDER = (() => { const r = XA.seeded(LOT_SEED), a = NAMES.map((_, i) => i + 1);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+const numOf = name => ORDER[NAMES.indexOf(name)];
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
+let me = null;
+function showResult(name, animate) {
+  const n = numOf(name);
+  $("#resWho").textContent = `${josa(name, "은", "는")}`;
+  $("#resNum").textContent = `${n}번!`;
+  $("#resMsg").innerHTML = n === 1 ? "1등으로 선물 고르기 👑<br>제일 먼저 골라~" : n === NAMES.length ? `마지막 ${n}번째 🎁<br>남는 게 운명이다 ㅋㅋ` : `26일에 ${n}번째로 선물 고르기 🎁`;
+  if (!animate) $("#lotPick").style.display = "none";
+  $("#lotResult").style.display = "block";
+}
+function renderNames() {
+  const box = $("#names"); box.innerHTML = "";
+  NAMES.forEach(n => { const b = document.createElement("button"); b.className = "chip" + (n === me ? " on" : ""); b.textContent = n;
+    b.onclick = () => { me = n; renderNames(); renderSlips(); }; box.appendChild(b); });
+}
+function renderSlips() {
+  $("#slipArea").style.display = "block"; $("#slipHint").textContent = `${me}, 아무 제비나 골라!`;
+  const box = $("#slips"); box.innerHTML = ""; box.classList.add("shake");
+  NAMES.forEach(() => {
+    const d = document.createElement("div"); d.className = "slip";
+    d.innerHTML = `<div class="in"><div class="f">🎁</div><div class="b"></div></div>`;
+    d.onclick = () => {
+      if (box.dataset.done) return; box.dataset.done = 1; box.classList.remove("shake");
+      d.querySelector(".b").textContent = `${numOf(me)}번`; d.classList.add("open");
+      box.querySelectorAll(".slip").forEach(s => s !== d && s.classList.add("dim"));
+      localStorage.setItem("xmas.lot", me);
+      document.querySelectorAll("#names .chip").forEach(c => c.disabled = true);
+      setTimeout(() => { showResult(me, true); $("#lotResult").scrollIntoView({ behavior: "smooth" }); }, 1000);
+    };
+    box.appendChild(d);
+  });
+}
+const already = localStorage.getItem("xmas.lot");
+if (already && NAMES.includes(already)) { showResult(already, false); $("#lotResult").insertAdjacentHTML("afterbegin", `<p class="hand" style="font-size:20px">이미 뽑았어요 ✋</p>`); }
+else renderNames();
+
+/* ===== 📸 네컷 ===== */
+const shots = [null, null, null, null];
+const POSES = ["첫 번째! 활짝 웃기 😄", "두 번째! 하트 🫶", "세 번째! 엽기 표정 🤪", "마지막! 메리크리스마스 🎄"];
+let stream = null, facing = "user", busy = false, slot = 0;
+const video = $("#video"), cam = $("#cam");
+cam.style.aspectRatio = XA.SLOT_RATIO;   // 미리보기 = 실제 네컷 칸 비율
+function drawStrip() { XA.drawStrip($("#strip"), shots); }
+XA.ready.then(drawStrip);
+function renderThumbs() {
+  const t = $("#thumbs"); t.innerHTML = "";
+  shots.forEach((s, i) => { const d = document.createElement("div"); d.style.aspectRatio = XA.SLOT_RATIO;
+    if (s) d.style.backgroundImage = `url(${s.src})`; else d.textContent = `${i + 1}컷`;
+    d.onclick = () => { slot = i; $("#slotUpload").click(); }; t.appendChild(d); });
+}
+renderThumbs();
+function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; $("#camOff").style.display = "flex"; $("#shoot").disabled = true; $("#flip").style.display = "none"; } }
+async function startCam() {
+  stopCam();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    video.srcObject = stream; await video.play();
+    video.classList.toggle("mirror", facing === "user");
+    $("#camOff").style.display = "none"; $("#shoot").disabled = false; $("#flip").style.display = "inline-block";
+  } catch (e) {
+    alert("카메라를 켤 수 없어요 😢\n브라우저 카메라 권한을 허용하거나 '앨범에서 고르기'를 써주세요.\n(카톡에서 열었다면 오른쪽 위 ⋮ → '다른 브라우저로 열기'를 눌러보세요)");
+  }
+}
+$("#camOn").onclick = startCam;
+$("#flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; startCam(); };
+function grab() {
+  const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
+  const x = c.getContext("2d"); if (facing === "user") { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(video, 0, 0);
+  const img = new Image(); img.src = c.toDataURL("image/jpeg", .9); return img.decode().then(() => img);
+}
+$("#shoot").onclick = async () => {
+  if (busy) return; busy = true; $("#shoot").disabled = true;
+  for (let i = 0; i < 4; i++) {
+    $("#badge").style.display = "block"; $("#badge").textContent = `${i + 1} / 4`; $("#pose").textContent = POSES[i];
+    for (let n = 3; n > 0; n--) { $("#count").textContent = n; await sleep(900); }
+    $("#count").textContent = "";
+    shots[i] = await grab();
+    $("#flash").style.opacity = 1; setTimeout(() => $("#flash").style.opacity = 0, 150);
+    renderThumbs(); drawStrip(); await sleep(1100);
+  }
+  $("#pose").textContent = "완성! 🎉 아래에서 저장하세요"; $("#badge").style.display = "none";
+  busy = false; $("#shoot").disabled = false;
+  $("#strip").scrollIntoView({ behavior: "smooth" });
+};
+const fileToImg = f => new Promise(r => { const u = URL.createObjectURL(f), i = new Image(); i.onload = () => r(i); i.src = u; });
+$("#upload").onchange = async e => {
+  const files = [...e.target.files].slice(0, 4); let k = 0;
+  for (let i = 0; i < 4 && k < files.length; i++) if (!shots[i] || files.length === 4) shots[i] = await fileToImg(files[k++]);
+  e.target.value = ""; renderThumbs(); drawStrip();
+};
+$("#slotUpload").onchange = async e => { if (e.target.files[0]) { shots[slot] = await fileToImg(e.target.files[0]); renderThumbs(); drawStrip(); } e.target.value = ""; };
+$("#reset").onclick = () => { if (busy) return; shots.fill(null); renderThumbs(); drawStrip(); $("#pose").textContent = ""; };
+$("#save").onclick = async () => {
+  const blob = await new Promise(r => $("#strip").toBlob(r, "image/png"));
+  const file = new File([blob], `크리스마스네컷_${Date.now()}.png`, { type: "image/png" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "크리스마스 네컷" }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = file.name; a.click();
+  $("#saveImg").src = url; $("#saveView").style.display = "flex";   // 아이폰 등 다운로드 안 될 때 꾹 눌러 저장
+};
+$("#closeSave").onclick = () => $("#saveView").style.display = "none";
+</script>
+</body>
+</html>
