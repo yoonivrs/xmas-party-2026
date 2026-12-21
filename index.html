@@ -118,8 +118,8 @@
 
   <!-- 2. 제비뽑기 -->
   <section id="lottery">
-    <h2>🎟 선물 순서 제비뽑기</h2>
-    <p class="hint">뽑은 번호 = 26일에 선물 고르는 순서!<br>한 사람당 한 번만 뽑을 수 있어요 ✋</p>
+    <h2>🎟 선물 제비뽑기</h2>
+    <p class="hint">뽑은 번호 카드가 붙은 선물을 26일에 가져가요!<br>한 사람당 한 번만 뽑을 수 있어요 ✋</p>
     <div class="card" id="lotPick">
       <div class="hand" style="font-size:22px">너는 누구야?</div>
       <div class="chips" id="names"></div>
@@ -217,7 +217,7 @@ function showResult(name, animate) {
   const n = numOf(name);
   $("#resWho").textContent = `${josa(name, "은", "는")}`;
   $("#resNum").textContent = `${n}번!`;
-  $("#resMsg").innerHTML = n === 1 ? "1등으로 선물 고르기 👑<br>제일 먼저 골라~" : n === NAMES.length ? `마지막 ${n}번째 🎁<br>남는 게 운명이다 ㅋㅋ` : `26일에 ${n}번째로 선물 고르기 🎁`;
+  $("#resMsg").innerHTML = `26일, <b>${n}번 카드</b>가 붙은 선물이 네 거! 🎁<br>자기 선물 걸려도 운명임 ㅋㅋ`;
   if (!animate) $("#lotPick").style.display = "none";
   $("#lotResult").style.display = "block";
 }
