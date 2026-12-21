@@ -202,7 +202,7 @@
 <script>
 /* ===== 파티 설정 ===== */
 const NAMES = ["미영", "성은", "수경", "은지", "윤서"];
-const LOT_SEED = 1832057935;   // 이 숫자가 제비 결과를 정해요 (바꾸면 결과가 다시 섞임)
+const LOT_SEED = 412770347;   // 이 숫자가 제비 결과를 정해요 (바꾸면 결과가 다시 섞임)
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -305,13 +305,13 @@ function renderNames() {
 document.querySelectorAll("#guyBox .obj").forEach(g => g.addEventListener("click", e => {
   if (drawn) return toast("이미 뽑았지롱 🤫 한 번만!");
   if (!me) { $("#names").classList.add("nope"); setTimeout(() => $("#names").classList.remove("nope"), 500); return toast("이름부터 골라줘~ >.<"); }
-  drawn = true; localStorage.setItem("xmas.lot2", me); renderNames();
+  drawn = true; localStorage.setItem("xmas.lot3", me); renderNames();
   g.classList.add("picked"); $("#guyBox").classList.add("done"); burst(e.clientX, e.clientY);
   $("#pokeHint").textContent = "두구두구두구… 🥁";
   setTimeout(() => { showResult(me, true); $("#pokeHint").textContent = "쉿 🤫"; }, 1100);
 }));
 $("#face").addEventListener("click", () => toast(["얼굴 말고 장식 눌러 ㅋㅋ", "간지러워!!", "나 사람이야 트리 아니야", "…뭐"][Math.floor(Math.random() * 4)]));
-const already = localStorage.getItem("xmas.lot2");
+const already = localStorage.getItem("xmas.lot3");
 if (already && NAMES.includes(already)) {
   me = already; drawn = true; $("#guyBox").classList.add("done"); renderNames();
   $("#pokeHint").innerHTML = `${already}는 이미 뽑았어요 🤫<br><button class="btn ghost" id="peek" style="font-size:15px;margin-top:8px">내 운세 몰래 다시 보기 👀</button>`;
