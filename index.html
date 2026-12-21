@@ -52,7 +52,7 @@
   .invite-img{width:100%;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);display:block}
   /* 제비뽑기 */
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 16px}
-  .chip{padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.25);border:2px solid rgba(232,194,106,.5);
+  .chip{padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.25);border:2px solid rgba(232,194,106,.5);
     font-weight:800;font-size:17px;cursor:pointer;color:var(--cream);font-family:inherit}
   .chip.on{background:var(--red);border-color:#e74c3c}
   .slips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
@@ -62,13 +62,13 @@
   .slip .f,.slip .b{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
     display:flex;align-items:center;justify-content:center;border:3px solid var(--gold)}
   .slip .f{background:repeating-linear-gradient(45deg,var(--red) 0 10px,#a93226 10px 20px);font-size:26px}
-  .slip .b{background:var(--cream);color:var(--red);transform:rotateY(180deg);font-family:"Jua",sans-serif;font-size:26px}
+  .slip .b{background:var(--cream);color:var(--red);transform:rotateY(180deg);font-family:"Jua",sans-serif;font-size:clamp(14px,4.2vw,22px)}
   .slip.dim{opacity:.3;transition:opacity .5s}
   .shake .slip:not(.open) .in{animation:wig .5s ease-in-out infinite alternate}
   @keyframes wig{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
   .result{background:var(--lime);color:var(--ink);border:4px solid var(--ink);border-radius:22px;padding:22px 16px;margin:16px 0;
     transform:rotate(-1.5deg);box-shadow:6px 6px 0 rgba(0,0,0,.35)}
-  .result .big{font-family:"Jua",sans-serif;font-size:64px;color:#e53935;line-height:1.1;-webkit-text-stroke:2px var(--ink)}
+  .result .big{font-family:"Jua",sans-serif;font-size:56px;color:#e53935;line-height:1.1;-webkit-text-stroke:2px var(--ink)}
   .result .msg{font-family:"Gaegu",sans-serif;font-weight:700;font-size:22px;line-height:1.4}
   /* 네컷 */
   .cam{position:relative;border-radius:14px;overflow:hidden;background:#000;border:3px solid var(--gold)}
@@ -118,8 +118,8 @@
 
   <!-- 2. 제비뽑기 -->
   <section id="lottery">
-    <h2>🎟 선물 제비뽑기</h2>
-    <p class="hint">뽑은 번호 카드가 붙은 선물을 26일에 가져가요!<br>한 사람당 한 번만 뽑을 수 있어요 ✋</p>
+    <h2>🎟 2027 운세 제비뽑기</h2>
+    <p class="hint">내년 운세 뽑고 → 같은 카드 붙은 선물을 26일에 가져가요!<br>💰888 · 🍀7777 · 🐢9988 · 💘1004 · 🏃8282<br>한 사람당 한 번만 뽑을 수 있어요 ✋</p>
     <div class="card" id="lotPick">
       <div class="hand" style="font-size:22px">너는 누구야?</div>
       <div class="chips" id="names"></div>
@@ -178,7 +178,7 @@
 <script>
 /* ===== 파티 설정 ===== */
 const NAMES = ["미영", "성은", "수경", "은지", "윤서"];
-const LOT_SEED = 1191684925;   // 이 숫자가 제비 결과를 정해요 (바꾸면 결과가 다시 섞임)
+const LOT_SEED = 1832057935;   // 이 숫자가 제비 결과를 정해요 (바꾸면 결과가 다시 섞임)
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -210,14 +210,21 @@ if (localStorage.getItem("xmas.opened")) { /* 다시 들어온 사람은 봉투�
 /* ===== 🎟 제비뽑기 (번호는 미리 섞여 있어서 폰마다 뽑아도 안 겹쳐요) ===== */
 const ORDER = (() => { const r = XA.seeded(LOT_SEED), a = NAMES.map((_, i) => i + 1);
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
-const numOf = name => ORDER[NAMES.indexOf(name)];
+const CARDS = [
+  { code: "888", name: "재물복", emoji: "💰" },
+  { code: "7777", name: "럭키비키", emoji: "🍀" },
+  { code: "9988", name: "만수무강", emoji: "🐢" },
+  { code: "1004", name: "연애운", emoji: "💘" },
+  { code: "8282", name: "칼퇴운", emoji: "🏃" }
+];
+const cardOf = name => CARDS[ORDER[NAMES.indexOf(name)] - 1];
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
 let me = null;
 function showResult(name, animate) {
-  const n = numOf(name);
-  $("#resWho").textContent = `${josa(name, "은", "는")}`;
-  $("#resNum").textContent = `${n}번!`;
-  $("#resMsg").innerHTML = `26일, <b>${n}번 카드</b>가 붙은 선물이 네 거! 🎁<br>자기 선물 걸려도 운명임 ㅋㅋ`;
+  const c = cardOf(name);
+  $("#resWho").textContent = `${josa(name, "은", "는")} 2027년`;
+  $("#resNum").textContent = `${c.emoji} ${c.code}`;
+  $("#resMsg").innerHTML = `<b>${c.name}</b> 당첨!<br>26일, <b>${c.code}</b> 카드 붙은 선물이 네 거 🎁<br>자기 선물 걸려도 운명임 ㅋㅋ`;
   if (!animate) $("#lotPick").style.display = "none";
   $("#lotResult").style.display = "block";
 }
@@ -234,16 +241,16 @@ function renderSlips() {
     d.innerHTML = `<div class="in"><div class="f">🎁</div><div class="b"></div></div>`;
     d.onclick = () => {
       if (box.dataset.done) return; box.dataset.done = 1; box.classList.remove("shake");
-      d.querySelector(".b").textContent = `${numOf(me)}번`; d.classList.add("open");
+      d.querySelector(".b").textContent = cardOf(me).code; d.classList.add("open");
       box.querySelectorAll(".slip").forEach(s => s !== d && s.classList.add("dim"));
-      localStorage.setItem("xmas.lot", me);
+      localStorage.setItem("xmas.lot2", me);
       document.querySelectorAll("#names .chip").forEach(c => c.disabled = true);
       setTimeout(() => { showResult(me, true); $("#lotResult").scrollIntoView({ behavior: "smooth" }); }, 1000);
     };
     box.appendChild(d);
   });
 }
-const already = localStorage.getItem("xmas.lot");
+const already = localStorage.getItem("xmas.lot2");
 if (already && NAMES.includes(already)) { showResult(already, false); $("#lotResult").insertAdjacentHTML("afterbegin", `<p class="hand" style="font-size:20px">이미 뽑았어요 ✋</p>`); }
 else renderNames();
 
