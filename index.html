@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://yoonivrs.github.io/xmas-party-2026/invite.jpg" />
 <meta property="og:url" content="https://yoonivrs.github.io/xmas-party-2026/" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Pen+Script&family=Mulish:wght@500;800&display=swap" rel="stylesheet" />
 <style>
   :root{--red:#c0392b;--gold:#e8c26a;--green:#0f3d2e;--cream:#fff8ec;--lime:#d9f3a0;--pink:#f6a9c6;--ink:#222}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -71,7 +71,7 @@
   .result .big{font-family:"Jua",sans-serif;font-size:56px;color:#e53935;line-height:1.1;-webkit-text-stroke:2px var(--ink)}
   .result .msg{font-family:"Gaegu",sans-serif;font-weight:700;font-size:22px;line-height:1.4}
   /* 네컷 */
-  .cam{position:relative;border-radius:14px;overflow:hidden;background:#000;border:3px solid var(--gold)}
+  .cam{position:relative;margin:0 auto;border-radius:14px;overflow:hidden;background:#000;border:3px solid var(--gold)}
   .cam video{width:100%;height:100%;object-fit:cover;display:block}
   .cam video.mirror{transform:scaleX(-1)}
   .cam .count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;
@@ -84,7 +84,7 @@
   .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
   .thumbs div{border-radius:8px;background:rgba(0,0,0,.3) center/cover;border:1px dashed rgba(232,194,106,.6);
     display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer}
-  #strip{width:62%;max-width:280px;display:block;margin:14px auto;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #strip{width:62%;max-width:420px;display:block;margin:14px auto;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .small{font-size:13px;opacity:.75}
   #saveView{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:20;display:none;flex-direction:column;align-items:center;
     justify-content:center;padding:20px}
@@ -142,7 +142,11 @@
   <!-- 3. 네컷 -->
   <section id="booth">
     <h2>📸 크리스마스 네컷</h2>
-    <p class="hint">카메라로 4장 연속 촬영! (3초 카운트다운)<br>앨범 사진으로 만들어도 돼요.</p>
+    <p class="hint">프레임 고르고 → 4장 연속 촬영! (3초 카운트다운)<br>앨범 사진으로 만들어도 돼요.</p>
+    <div class="chips" id="frames">
+      <button class="chip on" data-frame="tree">🌲 트리 네컷</button>
+      <button class="chip" data-frame="doodle">✏️ 낙서 네컷</button>
+    </div>
     <div class="cam" id="cam">
       <video id="video" class="mirror" playsinline muted autoplay></video>
       <div class="off" id="camOff">아래 “카메라 켜기”를 눌러주세요 🎥</div>
@@ -259,12 +263,23 @@ const shots = [null, null, null, null];
 const POSES = ["첫 번째! 활짝 웃기 😄", "두 번째! 하트 🫶", "세 번째! 엽기 표정 🤪", "마지막! 메리크리스마스 🎄"];
 let stream = null, facing = "user", busy = false, slot = 0;
 const video = $("#video"), cam = $("#cam");
-cam.style.aspectRatio = XA.SLOT_RATIO;   // 미리보기 = 실제 네컷 칸 비율
-function drawStrip() { XA.drawStrip($("#strip"), shots); }
+let frame = "tree";
+const ratioOf = i => frame === "tree" ? XA.TREE_RATIOS[i] : XA.SLOT_RATIO;
+function fitCam(i) { const r = ratioOf(i); cam.style.aspectRatio = r; cam.style.width = r < 1 ? "62%" : "100%"; }   // 미리보기 = 실제 칸 비율
+fitCam(0);
+function drawStrip() {
+  const c = $("#strip");
+  if (frame === "tree") { XA.drawTree(c, shots); c.style.width = "100%"; } else { XA.drawStrip(c, shots); c.style.width = "62%"; }
+}
+document.querySelectorAll("#frames .chip").forEach(b => b.onclick = () => {
+  if (busy) return; frame = b.dataset.frame;
+  document.querySelectorAll("#frames .chip").forEach(x => x.classList.toggle("on", x === b));
+  fitCam(0); renderThumbs(); drawStrip();
+});
 XA.ready.then(drawStrip);
 function renderThumbs() {
   const t = $("#thumbs"); t.innerHTML = "";
-  shots.forEach((s, i) => { const d = document.createElement("div"); d.style.aspectRatio = XA.SLOT_RATIO;
+  shots.forEach((s, i) => { const d = document.createElement("div"); d.style.height = "58px";
     if (s) d.style.backgroundImage = `url(${s.src})`; else d.textContent = `${i + 1}컷`;
     d.onclick = () => { slot = i; $("#slotUpload").click(); }; t.appendChild(d); });
 }
@@ -291,14 +306,14 @@ function grab() {
 $("#shoot").onclick = async () => {
   if (busy) return; busy = true; $("#shoot").disabled = true;
   for (let i = 0; i < 4; i++) {
-    $("#badge").style.display = "block"; $("#badge").textContent = `${i + 1} / 4`; $("#pose").textContent = POSES[i];
+    fitCam(i); $("#badge").style.display = "block"; $("#badge").textContent = `${i + 1} / 4`; $("#pose").textContent = POSES[i];
     for (let n = 3; n > 0; n--) { $("#count").textContent = n; await sleep(900); }
     $("#count").textContent = "";
     shots[i] = await grab();
     $("#flash").style.opacity = 1; setTimeout(() => $("#flash").style.opacity = 0, 150);
     renderThumbs(); drawStrip(); await sleep(1100);
   }
-  $("#pose").textContent = "완성! 🎉 아래에서 저장하세요"; $("#badge").style.display = "none";
+  $("#pose").textContent = "완성! 🎉 아래에서 저장하세요"; $("#badge").style.display = "none"; fitCam(0);
   busy = false; $("#shoot").disabled = false;
   $("#strip").scrollIntoView({ behavior: "smooth" });
 };

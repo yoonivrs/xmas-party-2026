@@ -56,7 +56,7 @@ const XA = (() => {
   const ART = {};
   const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   const artReady = Promise.all(Object.entries(ART_SRC).map(async ([k, s]) => { ART[k] = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(s)); }));
-  const fontsReady = Promise.all([document.fonts.load(`60px "Jua"`), document.fonts.load(`700 40px "Gaegu"`), document.fonts.load(`40px "Nanum Pen Script"`)]).catch(() => {});
+  const fontsReady = Promise.all([document.fonts.load(`60px "Jua"`), document.fonts.load(`700 40px "Gaegu"`), document.fonts.load(`40px "Nanum Pen Script"`), document.fonts.load(`500 60px "Mulish"`)]).catch(() => {});
   const ready = Promise.all([artReady, fontsReady]);
 
   /* --- 낙서 도구 --- */
@@ -172,5 +172,57 @@ const XA = (() => {
     x.restore();
   }
 
-  return { ready, ART, drawStrip, SLOT_RATIO, seeded, scrawl, sketch, rectPts, art, flake, swirl, HAND, TITLE, PEN, INK };
+  /* --- 🌲 트리 네컷 프레임 (1080 x 1080) : 1·2·3단 + 기둥이 촬영칸 --- */
+  const EN = '"Mulish","Avenir Next","Helvetica Neue",Arial,sans-serif';
+  const TREE = [
+    { poly: [[330, 275], [530, 150], [680, 272]], box: [330, 150, 680, 275] },          // 1 꼭대기
+    { poly: [[530, 200], [820, 495], [240, 485]], box: [240, 265, 820, 495] },          // 2 가운데
+    { poly: [[530, 370], [880, 700], [140, 690]], box: [140, 480, 880, 700] },          // 3 아래
+    { poly: [[445, 682], [565, 682], [574, 884], [436, 892]], box: [436, 682, 574, 892] } // 4 기둥
+  ];
+  const TREE_RATIOS = TREE.map(t => (t.box[2] - t.box[0]) / (t.box[3] - t.box[1]));
+  function polyPath(x, pts) { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); }
+  function drawTree(c, shots = [], o = {}) {
+    c.width = 1080; c.height = 1080;
+    const x = c.getContext("2d"), rnd = seeded(o.seed || 77);
+    x.save(); x.scale(1.08, 1.08);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, 1000, 1000);
+    // 위·아래 빨간 글씨 (가장자리에서 잘리게)
+    x.fillStyle = "#d9443a"; x.textBaseline = "alphabetic"; x.textAlign = "left"; x.font = `500 68px ${EN}`;
+    x.fillText("merry merry", -26, 92); x.fillText("merry merry", 850, 92);
+    x.fillText("stmas", -6, 968); x.fillText("christmas christmas", 590, 968);
+    // 사인 (타원 + 손글씨)
+    x.save(); x.translate(318, 945); x.rotate(-.04);
+    x.beginPath(); x.ellipse(0, 0, 70, 24, 0, 0, Math.PI * 2); x.strokeStyle = "#c0392b"; x.lineWidth = 2.2; x.stroke();
+    x.fillStyle = "#555"; x.font = `400 32px ${PEN}`; x.textAlign = "center"; x.fillText(o.sign || "yoonseo'26", 0, 9); x.restore();
+    // 촬영칸: 기둥 → 3단 → 2단 → 1단 순서로 겹쳐 그림
+    [3, 2, 1, 0].forEach(i => {
+      const t = TREE[i], [bx, by, bx2, by2] = t.box, bw = bx2 - bx, bh = by2 - by;
+      x.save(); polyPath(x, t.poly); x.clip();
+      if (shots[i]) { x.fillStyle = "#fff"; x.fill(); cover(x, shots[i], bx, by, bw, bh); }
+      else if (i === 3) {
+        x.fillStyle = "#9c4a32"; x.fillRect(bx - 10, by - 10, bw + 20, bh + 30);
+        x.strokeStyle = "#d9b8a8"; x.lineWidth = 2;
+        for (let r = 0, y = by; y < by2 + 20; r++, y += 16) { x.beginPath(); x.moveTo(bx - 10, y); x.lineTo(bx2 + 10, y); x.stroke();
+          for (let xx = bx - 10 + (r % 2) * 22; xx < bx2 + 10; xx += 44) { x.beginPath(); x.moveTo(xx, y); x.lineTo(xx, y + 16); x.stroke(); } }
+      } else {
+        const g = x.createLinearGradient(0, by - 40, 0, by2); g.addColorStop(0, "#8bbf5a"); g.addColorStop(1, "#5d9a37");
+        x.fillStyle = g; x.fillRect(bx - 200, by - 200, bw + 400, bh + 400);
+        x.strokeStyle = "rgba(40,80,20,.28)"; x.lineWidth = 1.4;
+        for (let k = 0; k < 900; k++) { const px = bx - 100 + rnd() * (bw + 200), py = by - 120 + rnd() * (bh + 140);
+          x.beginPath(); x.moveTo(px, py); x.lineTo(px + (rnd() - .5) * 4, py - 4 - rnd() * 6); x.stroke(); }
+      }
+      if (!shots[i]) { x.fillStyle = "rgba(255,255,255,.55)"; x.font = `800 ${i === 0 ? 70 : 90}px ${EN}`; x.textAlign = "center";
+        x.fillText(String(i + 1), (bx + bx2) / 2 + (i === 3 ? 4 : 0), i === 0 ? 255 : (by + by2) / 2 + 32); }
+      x.restore();
+    });
+    // 꼭대기 빨간 방울
+    x.fillStyle = "#e03a2f"; x.beginPath(); x.ellipse(530, 122, 33, 31, .2, 0, Math.PI * 2); x.fill();
+    // 오른쪽 초록 문구
+    x.fillStyle = "#3f8a3a"; x.textAlign = "left"; x.font = `500 32px ${EN}`;
+    x.fillText(o.side1 || "merry", 668, 300); x.fillText(o.side2 || "christmas", 702, 336);
+    x.restore();
+  }
+
+  return { ready, ART, drawStrip, drawTree, TREE_RATIOS, SLOT_RATIO, seeded, scrawl, sketch, rectPts, art, flake, swirl, HAND, TITLE, PEN, INK };
 })();

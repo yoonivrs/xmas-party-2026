@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>🎄 Christmas Party</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Pen+Script&family=Mulish:wght@500;800&display=swap" rel="stylesheet" />
 <style>
   :root{
     --red:#c0392b; --red2:#e74c3c; --green:#0f3d2e; --green2:#1e6b4f;
@@ -608,13 +608,14 @@ $("#copyLot").onclick = async () => {
 /* ============ 📸 네컷 ============ */
 const shots = [null, null, null, null];
 const THEMES = {
+  "트리": { bg: "#fff", bg2: "#fff", text: "#222", accent: "#222" },
   "낙서": { bg: "#d9f3a0", bg2: "#d9f3a0", text: "#222", accent: "#222" },
   "레드": { bg: "#c0392b", bg2: "#8e2a20", text: "#fff8ec", accent: "#e8c26a" },
   "그린": { bg: "#1e6b4f", bg2: "#0f3d2e", text: "#fff8ec", accent: "#e8c26a" },
   "스노우": { bg: "#fdfbf6", bg2: "#e9eef2", text: "#c0392b", accent: "#1e6b4f" },
   "밤하늘": { bg: "#1a2340", bg2: "#0b1022", text: "#e8c26a", accent: "#fff8ec" }
 };
-let theme = "낙서", stream = null, slotTarget = 0;
+let theme = "트리", stream = null, slotTarget = 0;
 function renderThemes() {
   const box = $("#themeChips"); box.innerHTML = "";
   Object.keys(THEMES).forEach(k => { const b = document.createElement("span"); b.className = "chip" + (k === theme ? " on" : ""); b.textContent = k;
@@ -631,6 +632,7 @@ function drawCover(x, img, X, Y, w, h) {
   x.save(); roundRect(x, X, Y, w, h, 10); x.clip(); x.drawImage(img, X + (w - iw) / 2, Y + (h - ih) / 2, iw, ih); x.restore();
 }
 function drawStrip() {
+  if (theme === "트리" && typeof XA !== "undefined") { XA.drawTree($("#strip"), shots); if ($("#bmStrip")) syncBmStrip(); return; }
   if (theme === "낙서" && typeof XA !== "undefined") { XA.drawStrip($("#strip"), shots); if ($("#bmStrip")) syncBmStrip(); return; }
   const c = $("#strip"), x = c.getContext("2d"), W = c.width, H = c.height, T = THEMES[theme];
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T.bg); g.addColorStop(1, T.bg2); x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -686,7 +688,7 @@ $("#shoot").onclick = async () => { $("#shoot").disabled = true; await shootSequ
 /* ---- 📺 포토부스 모드 ---- */
 const POSES = ["첫 번째! 활짝 웃어요 😄", "두 번째! 하트 포즈 🫶", "세 번째! 엽기 표정 🤪", "마지막! 다 같이 메리크리스마스 🎄"];
 const bm = $("#bm");
-function syncBmStrip() { const c = $("#bmStrip"); c.getContext("2d").drawImage($("#strip"), 0, 0); }
+function syncBmStrip() { const c = $("#bmStrip"); c.width = $("#strip").width; c.height = $("#strip").height; c.getContext("2d").drawImage($("#strip"), 0, 0); }
 function renderBmThemes() {
   const box = $("#bmThemes"); box.innerHTML = "";
   Object.keys(THEMES).forEach(k => { const b = document.createElement("span"); b.className = "chip" + (k === theme ? " on" : ""); b.textContent = k;
