@@ -104,9 +104,9 @@ function drawCard(x, card, seed) {
   });
   // 운세 이름 + 한 줄
   XA.scrawl(x, `${card.name} 당첨!`, 300, 700, { size: 58, color: "#e53935", rnd, j: 1.1 });
-  x.save(); x.translate(300, 756); x.rotate(-.02);
+  x.save(); x.translate(300, 756);
   const LF = { pen: [XA.PEN, 400, 44, "#1e63d6"], gaegu: [XA.HAND, 700, 40, "#222"], jua: ['"Jua", sans-serif', 400, 34, "#1e63d6"], single: ['"Single Day", sans-serif', 400, 40, "#222"] }[LINE_FONT] || [XA.HAND, 700, 40, "#222"];
-  XA.scrawl(x, card.line, 0, 0, { size: LF[2], font: LF[0], weight: LF[1], color: LF[3], maxW: 470, rnd, j: .8 }); x.restore();
+  XA.scrawl(x, card.line, 0, 0, { size: LF[2], font: LF[0], weight: LF[1], color: LF[3], maxW: 470, rnd, j: 0 }); x.restore();
   // 테두리
   x.strokeStyle = INK; x.lineWidth = 6; XA.sketch(x, XA.rectPts(8, 8, W - 16, H - 16, rnd, 6, 90), null, 6);
   x.restore();
@@ -132,7 +132,7 @@ function drawCard(x, card, seed) {
         XA.scrawl(x, "윤서네", 300, 440, { size: 70, rnd: r });
         XA.scrawl(x, "하루 지난 크리스마스", 300, 520, { size: 56, color: "#e53935", rnd: r, maxW: 540 });
         XA.scrawl(x, "선물교환 파티", 300, 590, { size: 56, color: "#e53935", rnd: r });
-        XA.scrawl(x, "뽑은 숫자 카드 붙은 선물이 네 거!", 300, 680, { size: 40, font: XA.PEN, weight: 400, color: "#1e63d6", rnd: r, maxW: 540 });
+        XA.scrawl(x, "뽑은 숫자 카드 붙은 선물이 네 거!", 300, 680, { size: 40, font: XA.PEN, weight: 400, color: "#1e63d6", rnd: r, maxW: 540, j: 0 });
         XA.scrawl(x, "2026. 12. 26 ♥", 300, 740, { size: 44, font: XA.PEN, weight: 400, rnd: r });
         x.strokeStyle = INK; x.lineWidth = 6; XA.sketch(x, XA.rectPts(8, 8, 584, 784, r, 6, 90), null, 6);
       }
