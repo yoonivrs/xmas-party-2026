@@ -57,7 +57,9 @@ const XA = (() => {
   const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   const artReady = Promise.all(Object.entries(ART_SRC).map(async ([k, s]) => { ART[k] = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(s)); }));
   const fontsReady = Promise.all([document.fonts.load(`60px "Jua"`), document.fonts.load(`700 40px "Gaegu"`), document.fonts.load(`40px "Nanum Pen Script"`), document.fonts.load(`500 60px "Mulish"`)]).catch(() => {});
-  const ready = Promise.all([artReady, fontsReady]);
+  const TXT = "크리스마스 네컷 하루 지난 윤서네 선물교환 파티 2026. 12. 26 ♥ 1234 merry christmas yoonseo'26";
+  const glyphsReady = Promise.all(['60px "Jua"', '700 40px "Gaegu"', '40px "Nanum Pen Script"', '500 60px "Mulish"'].map(f => document.fonts.load(f, TXT))).catch(() => {});
+  const ready = Promise.all([artReady, fontsReady, glyphsReady]);
 
   /* --- 낙서 도구 --- */
   function seeded(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

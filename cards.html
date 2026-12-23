@@ -114,6 +114,8 @@ function drawCard(x, card, seed) {
 
 (async () => {
   await Promise.all([XA.ready, iconReady, document.fonts.load('150px "Jua"'), document.fonts.load('40px "Single Day"')]);
+  const ALL = CARDS.map(c => c.code + c.name + " 당첨! " + c.line).join("") + "2027 운세 윤서네 하루 지난 크리스마스 선물교환 파티 뽑은 숫자 카드 붙은 선물이 네 거! 2026. 12. 26 ♥";
+  await Promise.all(['40px "Jua"', '700 40px "Gaegu"', '40px "Nanum Pen Script"', '40px "Single Day"'].map(f => document.fonts.load(f, ALL))).catch(() => {});
   await new Promise(r => setTimeout(r, 200));
   const q = new URLSearchParams(location.search), c = document.getElementById("c"), x = c.getContext("2d");
   if (q.has("sheet")) {   // A4 (150dpi) 2열 x 3행, 자르는 선 포함
