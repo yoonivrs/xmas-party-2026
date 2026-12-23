@@ -79,8 +79,6 @@
   .s2{transform-origin:50% 100%;animation:sway 1.3s ease-in-out infinite alternate-reverse}
   @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
   #cardSnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:2;font-size:44px;color:#e53935;
-    text-shadow:0 0 0 #222,2px 2px 0 #222,-2px 2px 0 #222,2px -2px 0 #222,-2px -2px 0 #222;line-height:1}
   /* 트리 인간 */
   #guyBox{max-width:360px;margin:6px auto 0}
   .guy{width:100%;display:block;overflow:visible}
@@ -129,7 +127,6 @@
     <button data-go="invite">💌 초대장</button>
     <button data-go="lottery">🎟 제비뽑기</button>
     <button data-go="booth">📸 네컷</button>
-    <button data-go="menu">🍗 메뉴</button>
   </nav>
 
   <!-- 0. 봉투 -->
@@ -205,32 +202,6 @@
     <button class="btn gold" id="save">💾 네컷 저장 / 공유</button>
     <button class="btn ghost" id="reset">🔄 다시 찍기</button>
   </section>
-  <!-- 4. 메뉴 룰렛 -->
-  <section id="menu">
-    <h2>🍗 오늘 뭐 먹지 룰렛</h2>
-    <p class="hint"><b class="hand pop" style="font-size:22px;color:#f7b0cf">배달 메뉴는 룰렛이 정한다! 결과에 불복 금지 ✋</b></p>
-    <div style="position:relative;max-width:420px;margin:0 auto">
-      <div class="pointer">▼</div>
-      <canvas id="wheel" style="width:100%;display:block"></canvas>
-    </div>
-    <button class="btn gold" id="spinBtn" style="margin-top:14px;font-size:20px">🎰 돌려돌려 돌림판</button>
-    <div id="menuResult" style="display:none">
-      <div class="result">
-        <div class="msg">오늘의 메뉴는…</div>
-        <div class="big" id="menuPick" style="font-size:52px"></div>
-        <div class="msg" id="menuQuip"></div>
-      </div>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <div class="hand" style="font-size:20px">메뉴 고치기 (누르면 삭제)</div>
-      <div class="chips" id="menuChips"></div>
-      <form id="menuAdd" style="display:flex;gap:8px;justify-content:center">
-        <input id="menuInput" placeholder="예: 🍜 짬뽕" maxlength="10" style="flex:1;max-width:220px;padding:10px 12px;border-radius:12px;border:2px solid #e8c26a;background:rgba(0,0,0,.25);color:#fff8ec;font-size:16px;font-family:inherit" />
-        <button class="btn" style="margin:0;padding:10px 16px">추가</button>
-      </form>
-      <button class="btn ghost" id="menuReset" style="font-size:14px;margin-top:10px">기본 메뉴로</button>
-    </div>
-  </section>
 </div>
 
 <div id="toast"></div>
@@ -286,71 +257,6 @@ if (localStorage.getItem("xmas.opened")) { /* 다시 들어온 사람은 봉투�
         x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fillStyle = "#fff"; x.shadowColor = "rgba(0,0,0,.28)"; x.shadowBlur = 4; x.fill(); } }
     requestAnimationFrame(loop);
   })();
-})();
-
-/* ===== 🍗 메뉴 룰렛 ===== */
-(() => {
-  const DEF = ["🍗 치킨", "🍕 피자", "🌶 떡볶이", "🐷 족발·보쌈", "🥘 마라탕", "🍣 초밥", "🔥 곱창", "🍔 햄버거"];
-  const KEY = "xmas.menu";
-  let items = JSON.parse(localStorage.getItem(KEY) || "null") || DEF.slice();
-  let rot = 0, spinning = false;
-  const cv = $("#wheel"), x = cv.getContext("2d"), N = () => items.length;
-  const COLS = ["#f6a9c6", "#d9f3a0", "#fde6ae", "#bfe3f5", "#f7c6a3", "#e3d3f7"];
-  const save = () => localStorage.setItem(KEY, JSON.stringify(items));
-  function draw() {
-    const S = 600, c = S / 2, R = 270; cv.width = S; cv.height = S;
-    x.clearRect(0, 0, S, S);
-    const seg = Math.PI * 2 / N();
-    for (let i = 0; i < N(); i++) {
-      const a0 = rot + i * seg, a1 = a0 + seg;
-      x.beginPath(); x.moveTo(c, c); x.arc(c, c, R, a0, a1); x.closePath();
-      x.fillStyle = COLS[i % COLS.length]; if (N() % COLS.length === 1 && i === N() - 1) x.fillStyle = COLS[2];
-      x.fill(); x.strokeStyle = "#222"; x.lineWidth = 5; x.lineJoin = "round"; x.stroke();
-      const mid = a0 + seg / 2, rr = R * (N() > 8 ? .68 : .63), tx = c + Math.cos(mid) * rr, ty = c + Math.sin(mid) * rr;
-      const [emo, ...rest] = items[i].split(" "), label = rest.length && /\p{Extended_Pictographic}/u.test(emo) ? rest.join(" ") : items[i], icon = label === items[i] ? "" : emo;
-      const fs = Math.max(20, Math.min(32, 260 / N() + 2));
-      x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#222";
-      if (icon) { x.font = `${fs + 6}px sans-serif`; x.fillText(icon, tx, ty - fs * .7); }
-      x.font = `${fs}px "Jua", sans-serif`; x.fillText(label, tx, icon ? ty + fs * .55 : ty, R * 2 * Math.sin(seg / 2) * .62 + 30);
-    }
-    x.beginPath(); x.arc(c, c, R, 0, Math.PI * 2); x.lineWidth = 9; x.strokeStyle = "#222"; x.stroke();
-    // 가운데 산타 버튼
-    x.beginPath(); x.arc(c, c, 52, 0, Math.PI * 2); x.fillStyle = "#e53935"; x.fill(); x.lineWidth = 6; x.stroke();
-    x.fillStyle = "#fff"; x.font = '34px "Jua", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("GO", c, c + 2);
-  }
-  function renderChips() {
-    const box = $("#menuChips"); box.innerHTML = "";
-    items.forEach((it, i) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = it + "  ✕";
-      b.onclick = () => { if (spinning) return; if (N() <= 2) return toast("최소 2개는 있어야 돌리지 ㅋㅋ"); items.splice(i, 1); save(); renderChips(); draw(); };
-      box.appendChild(b); });
-  }
-  const r01 = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
-  const easeOut = t => 1 - Math.pow(1 - t, 4);
-  function spin() {
-    if (spinning) return; spinning = true; $("#menuResult").style.display = "none";
-    const seg = Math.PI * 2 / N(), pick = Math.floor(r01() * N());
-    const target = -Math.PI / 2 - (pick + .15 + r01() * .7) * seg;
-    let delta = (target - rot) % (Math.PI * 2); if (delta > 0) delta -= Math.PI * 2;
-    const from = rot, to = rot - (Math.PI * 2 * (5 + Math.floor(r01() * 3))) + delta, dur = 4200, t0 = performance.now();
-    $("#spinBtn").disabled = true;
-    (function step(t) {
-      const k = Math.min(1, (t - t0) / dur); rot = from + (to - from) * easeOut(k); draw();
-      if (k < 1) return requestAnimationFrame(step);
-      spinning = false; $("#spinBtn").disabled = false;
-      const name = items[pick];
-      $("#menuPick").textContent = name;
-      $("#menuQuip").textContent = ["룰렛이 정했다. 이의 없음 ✋", "재심은 1회까지만 인정 ㅋㅋ", "산타가 이미 주문 넣음 🎅", "다이어트는 27일부터 🫠"][Math.floor(r01() * 4)];
-      $("#menuResult").style.display = "block"; burst(innerWidth / 2, innerHeight / 2);
-    })(t0);
-  }
-  $("#spinBtn").onclick = spin;
-  cv.onclick = e => { const r = cv.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
-    if (Math.hypot(dx, dy) < r.width * .1) spin(); };
-  $("#menuAdd").onsubmit = e => { e.preventDefault(); const v = $("#menuInput").value.trim(); if (!v) return;
-    if (N() >= 12) return toast("12개까지만! 너무 많으면 못 골라 ㅋㅋ"); items.push(v); $("#menuInput").value = ""; save(); renderChips(); draw(); loadGlyphs(); };
-  $("#menuReset").onclick = () => { if (spinning) return; items = DEF.slice(); save(); renderChips(); draw(); };
-  const loadGlyphs = () => document.fonts.load('32px "Jua"', items.join("") + "GO오늘의 메뉴는").then(draw).catch(() => {});
-  XA.ready.then(loadGlyphs); draw(); renderChips();
 })();
 
 /* ===== 🎟 제비뽑기 (번호는 미리 섞여 있어서 폰마다 뽑아도 안 겹쳐요) ===== */
