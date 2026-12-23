@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <title>2027 운세 카드</title>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Pen+Script&family=Mulish:wght@500;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Nanum+Pen+Script&family=Mulish:wght@500;800&family=Single+Day&display=swap" rel="stylesheet" />
 <style>body{margin:0;background:#fff}canvas{display:block}</style>
 </head>
 <body>
@@ -74,6 +74,7 @@ const CARDS = [
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const iconReady = Promise.all(Object.entries(ICONS).map(async ([k, s]) => { ICONS[k] = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(s)); }));
 
+const LINE_FONT = new URLSearchParams(location.search).get("font") || "jua";
 /* 카드 1장 = 600 x 800 */
 function drawCard(x, card, seed) {
   const rnd = XA.seeded(seed), W = 600, H = 800;
@@ -104,14 +105,15 @@ function drawCard(x, card, seed) {
   // 운세 이름 + 한 줄
   XA.scrawl(x, `${card.name} 당첨!`, 300, 700, { size: 58, color: "#e53935", rnd, j: 1.1 });
   x.save(); x.translate(300, 756); x.rotate(-.02);
-  XA.scrawl(x, card.line, 0, 0, { size: 44, font: XA.PEN, weight: 400, color: "#1e63d6", maxW: 470, rnd }); x.restore();
+  const LF = { pen: [XA.PEN, 400, 44, "#1e63d6"], gaegu: [XA.HAND, 700, 40, "#222"], jua: ['"Jua", sans-serif', 400, 34, "#1e63d6"], single: ['"Single Day", sans-serif', 400, 40, "#222"] }[LINE_FONT] || [XA.HAND, 700, 40, "#222"];
+  XA.scrawl(x, card.line, 0, 0, { size: LF[2], font: LF[0], weight: LF[1], color: LF[3], maxW: 470, rnd, j: .8 }); x.restore();
   // 테두리
   x.strokeStyle = INK; x.lineWidth = 6; XA.sketch(x, XA.rectPts(8, 8, W - 16, H - 16, rnd, 6, 90), null, 6);
   x.restore();
 }
 
 (async () => {
-  await Promise.all([XA.ready, iconReady, document.fonts.load('150px "Jua"')]);
+  await Promise.all([XA.ready, iconReady, document.fonts.load('150px "Jua"'), document.fonts.load('40px "Single Day"')]);
   await new Promise(r => setTimeout(r, 200));
   const q = new URLSearchParams(location.search), c = document.getElementById("c"), x = c.getContext("2d");
   if (q.has("sheet")) {   // A4 (150dpi) 2열 x 3행, 자르는 선 포함
